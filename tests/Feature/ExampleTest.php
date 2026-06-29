@@ -1,7 +1,10 @@
 <?php
 
-it('returns a successful response', function () {
+/**
+ * Basic feature test example.
+ */
+it('redirects guests to the login page', function () {
     $response = $this->get('/');
 
-    $response->assertStatus(200);
+    $response->assertRedirect(route('login'));
 });
