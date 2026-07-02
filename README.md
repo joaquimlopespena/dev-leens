@@ -2,6 +2,10 @@
 
 DevLeens é uma ferramenta estratégica desenvolvida para ajudar o CTO e sua equipe a buscar, avaliar e organizar os melhores desenvolvedores open source a partir de dados da API pública do GitHub.
 
+## 🌍 Demonstração Online (Deploy)
+A aplicação está hospedada e disponível para testes no Render:
+👉 **[https://dev-leens.onrender.com](https://dev-leens.onrender.com)**
+
 ---
 
 ## 🛠️ Stack Tecnológica
@@ -117,3 +121,42 @@ Para rodar todos os testes no container:
 ```bash
 ./vendor/bin/sail artisan test --compact
 ```
+
+---
+
+## 🛡️ Controle de Acesso e Gestão de Equipe (RBAC)
+
+O acesso à listagem e ao painel estratégico de desenvolvedores é estritamente controlado para garantir a segurança dos dados e a gestão de recursos da API:
+1. **Primeiro Acesso**: O primeiro usuário que se registrar na rota `/register` é promovido automaticamente ao papel de **CTO (Administrador)**.
+2. **Novos Registros**: Todos os usuários registrados posteriormente via formulário público recebem a permissão de **Recrutador** e nascem com o status de **Não Autorizado (`is_authorized = false`)**.
+3. **Página de Pendência**: Ao tentar acessar qualquer área restrita, um Recrutador desautorizado é redirecionado automaticamente para a página amigável de **Acesso Pendente (`/waiting-authorization`)**.
+4. **Gerenciamento Interno**: O CTO possui uma aba dedicada chamada **"Gerenciar Usuários"** no painel principal, onde pode:
+   - Visualizar toda a equipe de recrutadores cadastrada no sistema.
+   - Autorizar ou revogar (suspender/reativar) o acesso de qualquer usuário a qualquer momento.
+   - Alterar o papel de qualquer colaborador (promover a CTO ou rebaixar a Recrutador).
+   - Cadastrar novos usuários diretamente do painel fornecendo nome, e-mail e senha inicial temporária.
+
+---
+
+## ☁️ Deploy em Produção (Render)
+
+A aplicação foi implantada no **Render** (Web Service + Banco de Dados PostgreSQL Gerenciado) utilizando a seguinte configuração:
+
+### Passos de Configuração do Deploy no Render:
+1. **Criação do Banco de Dados**: Criada uma instância do PostgreSQL no Render.
+2. **Criação do Web Service**:
+   - **Environment**: Docker. O Render lê a imagem Docker do projeto ou constrói via buildpack PHP.
+   - **Environment Variables**:
+     - `APP_ENV=production`
+     - `APP_DEBUG=false`
+     - `APP_KEY=base64:...` (chave de produção única)
+     - `DB_CONNECTION=pgsql`
+     - `DB_HOST=dpg-xxx-a.render.com` (host do banco do Render)
+     - `DB_PORT=5432`
+     - `DB_DATABASE=dev_leens_db`
+     - `DB_USERNAME=dev_leens_user`
+     - `DB_PASSWORD=sua_senha_aqui`
+     - `GITHUB_TOKEN=seu_github_token`
+3. **Comandos de Build & Start**:
+   - O Render executa a inicialização do container.
+   - No deploy inicial, a migração foi disparada no console: `php artisan migrate --force` e o seed das contas base de teste: `php artisan db:seed --force`.

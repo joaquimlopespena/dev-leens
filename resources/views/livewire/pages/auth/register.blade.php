@@ -32,7 +32,7 @@ new #[Layout('layouts.guest')] class extends Component
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $validated['is_authorized'] = true;
+        $validated['is_authorized'] = $this->isFirstUser;
         $validated['password'] = Hash::make($validated['password']);
         $validated['role'] = $this->isFirstUser
             ? UserRole::Cto

@@ -59,6 +59,6 @@ test('registration after the first account creates an authorized recruiter accou
 
     expect($createdUser)->not->toBeNull();
     expect($createdUser->role)->toBe(UserRole::Recruiter);
-    expect($createdUser->is_authorized)->toBeTrue();
+    expect($createdUser->is_authorized)->toBeFalse();
     $this->assertAuthenticatedAs($createdUser);
 });

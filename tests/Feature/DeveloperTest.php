@@ -162,3 +162,33 @@ test('filtered username search falls back to exact login search when necessary',
 
     Http::assertSentCount(3);
 });
+
+test('unauthorized users are redirected to the waiting-authorization notice page when trying to access the panel', function () {
+    /** @var \App\Models\User $user */
+    $user = User::factory()->unauthorized()->create();
+
+    $this->actingAs($user)
+        ->get(route('developers.index'))
+        ->assertRedirect(route('waiting-authorization'));
+});
+
+test('authorized users are redirected to the developer index if accessing the waiting-authorization page', function () {
+    /** @var \App\Models\User $user */
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('waiting-authorization'))
+        ->assertRedirect(route('developers.index'));
+});
+
+test('unauthorized users see the waiting-authorization notice page', function () {
+    /** @var \App\Models\User $user */
+    $user = User::factory()->unauthorized()->create();
+
+    $this->actingAs($user)
+        ->get(route('waiting-authorization'))
+        ->assertOk()
+        ->assertSeeVolt('pages.auth.waiting-authorization')
+        ->assertSee('Acesso Pendente')
+        ->assertSee('Aguardando Autorização');
+});
